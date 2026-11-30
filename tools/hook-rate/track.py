@@ -25,8 +25,9 @@ def number(value):
 
 
 def normalized_rate(value):
-    value = number(value)
-    return value / 100 if value > 1 else value
+    """A rate as a fraction. "0.8%" is 0.008; a bare number above 1 is a percent."""
+    rate = number(value)
+    return rate / 100 if "%" in str(value or "") or rate > 1 else rate
 
 
 def aggregate(paths):
