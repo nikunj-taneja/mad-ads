@@ -36,6 +36,19 @@ class AnalysisToolTests(unittest.TestCase):
         self.assertAlmostEqual(rows[0]["hook_rate"], 0.35)
         self.assertAlmostEqual(rows[0]["hold_rate_50"], 0.2666667, places=6)
 
+    def test_hook_rate_reads_percentages_below_one(self):
+        content = ("Ad name,Impressions,3-second video plays,Hook Rate,Hold Rate (50%)\n"
+                   "Video A,1000,300,30%,20%\nVideo B,1000,8,0.8%,1%\n")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "meta.csv"
+            path.write_text(content)
+            rows = hooks.rank(hooks.aggregate([path]), min_impressions=0)
+        self.assertEqual([row["ad"] for row in rows], ["Video A", "Video B"])
+        self.assertAlmostEqual(rows[1]["hook_rate"], 0.008)
+        self.assertAlmostEqual(rows[1]["hold_rate_50"], 0.01)
+        self.assertAlmostEqual(hooks.normalized_rate("0.25"), 0.25)
+        self.assertAlmostEqual(hooks.normalized_rate("25"), 0.25)
+
     def test_verdict_contract(self):
         report = {"generated": "2026-01-02", "period": {"since": "2026-01-01", "until": "2026-01-02"},
                   "take": "Performance is stable.", "verdicts": [
